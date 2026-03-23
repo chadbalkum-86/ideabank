@@ -1,0 +1,2 @@
+# ideabank
+Idea Tracker
