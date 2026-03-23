@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ideabank — Capture Everything</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0eeea;
+    --border: #e2e0db;
+    --border2: #d4d1cb;
+    --accent: #2563eb;
+    --accent-light: #eff4ff;
+    --accent2: #ea580c;
+    --accent2-light: #fff4ee;
+    --accent3: #059669;
+    --accent3-light: #ecfdf5;
+    --text: #1a1916;
+    --text2: #4b4844;
+    --muted: #9b9792;
+    --muted2: #c5c2bd;
+    --tag-bg: #f5f4f0;
+    --radius: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    height: 60px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+
+  .logo {
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .header-stats strong { color: var(--text2); font-weight: 700; }
+
+  /* LAYOUT */
+  .app {
+    display: grid;
+    grid-template-columns: 232px 1fr;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+  }
+
+  .sidebar-section { margin-bottom: 24px; padding: 0 14px; }
+
+  .sidebar-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    font-weight: 700;
+    padding: 0 4px;
+  }
+
+  .filter-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 7px 10px;
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.12s, color 0.12s;
+    text-align: left;
+  }
+
+  .filter-btn:hover { background: var(--surface2); }
+  .filter-btn.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+  .filter-btn.active .filter-count { background: rgba(37,99,235,0.12); color: var(--accent); }
+
+  .filter-btn .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-right: 9px; }
+  .filter-btn .left { display: flex; align-items: center; }
+
+  .filter-count {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 1px 7px;
+    border-radius: 20px;
+    min-width: 22px;
+    text-align: center;
+  }
+
+  .dot-new { background: var(--accent); }
+  .dot-progress { background: var(--accent3); }
+  .dot-archived { background: var(--muted2); }
+  .dot-fav { background: var(--accent2); }
+
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  .tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .tag-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .tag-pill.active { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    padding: 16px 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .analytics-mini { font-size: 11px; color: var(--muted); }
+
+  .analytics-mini .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 5px 0;
+    font-weight: 600;
+    color: var(--text2);
+  }
+
+  .bar-track { flex: 1; height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  /* MAIN */
+  .main { display: flex; flex-direction: column; background: var(--bg); }
+
+  /* CAPTURE ZONE */
+  .capture-zone {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .capture-top { display: flex; gap: 10px; align-items: flex-start; }
+
+  .capture-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    resize: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    min-height: 44px;
+    max-height: 120px;
+    outline: none;
+    line-height: 1.45;
+  }
+
+  .capture-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+
+  .capture-input::placeholder { color: var(--muted2); font-weight: 400; }
+
+  .add-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 11px 20px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+    align-self: flex-start;
+    box-shadow: 0 1px 4px rgba(37,99,235,0.3);
+  }
+
+  .add-btn:hover { background: #1d4ed8; }
+  .add-btn:active { transform: scale(0.97); }
+
+  .capture-meta {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .meta-btn {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    color: var(--text2);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 11px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .meta-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .meta-btn.selected { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  .tag-input {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 11px;
+    width: 120px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .tag-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+  .tag-input::placeholder { color: var(--muted2); }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    gap: 12px;
+  }
+
+  .search-wrap { position: relative; flex: 1; max-width: 300px; }
+
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 12px 7px 30px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+  .search-input::placeholder { color: var(--muted2); }
+
+  .sort-select {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    color: var(--text2);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .view-count { font-size: 11px; font-weight: 500; color: var(--muted); }
+
+  /* IDEAS LIST */
+  .ideas-list {
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .idea-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    position: relative;
+    animation: slideIn 0.18s ease;
+    box-shadow: var(--shadow);
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .idea-card:hover { border-color: var(--border2); box-shadow: var(--shadow-md); }
+  .idea-card.expanded { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+  .idea-card.fav { border-left: 3px solid var(--accent2); }
+
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--text);
+    flex: 1;
+    letter-spacing: -0.01em;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+
+  .idea-card:hover .card-actions { opacity: 1; }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    padding: 3px 5px;
+    border-radius: 5px;
+    transition: background 0.1s;
+    line-height: 1;
+    color: var(--muted);
+  }
+
+  .icon-btn:hover { background: var(--surface2); color: var(--text); }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 9px;
+    flex-wrap: wrap;
+  }
+
+  .status-badge {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .status-new { background: var(--accent-light); color: var(--accent); }
+  .status-progress { background: var(--accent3-light); color: var(--accent3); }
+  .status-archived { background: var(--surface2); color: var(--muted); }
+
+  .card-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    background: var(--tag-bg);
+    padding: 2px 8px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .card-date { font-size: 11px; color: var(--muted); margin-left: auto; font-weight: 500; }
+
+  /* EXPANDED */
+  .card-body {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+
+  .idea-card.expanded .card-body { display: block; }
+
+  .card-note {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 10px;
+    white-space: pre-wrap;
+    font-weight: 400;
+  }
+
+  .card-link {
+    font-size: 12px;
+    color: var(--accent);
+    word-break: break-all;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .card-link:hover { text-decoration: underline; }
+
+  .card-edit-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .inline-input {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 10px;
+    outline: none;
+    transition: border-color 0.15s;
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .inline-input:focus { border-color: var(--accent); }
+  .inline-input::placeholder { color: var(--muted2); }
+
+  .status-select {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    color: var(--text2);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .save-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 6px 14px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+
+  .save-btn:hover { background: #1d4ed8; }
+
+  .del-btn {
+    background: none;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+
+  .del-btn:hover { border-color: #ef4444; color: #ef4444; background: #fff5f5; }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; }
+  .empty-title { font-size: 15px; font-weight: 700; color: var(--text2); margin-bottom: 6px; letter-spacing: -0.01em; }
+  .empty-sub { font-size: 13px; font-weight: 400; }
+
+  /* REVISIT */
+  .revisit-bar {
+    margin: 12px 24px 4px;
+    background: #fffbeb;
+    border: 1.5px solid #fcd34d;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    animation: slideIn 0.25s ease;
+  }
+
+  .revisit-bar .left { color: var(--text2); font-weight: 500; }
+  .revisit-bar .left strong { color: #92400e; font-weight: 700; }
+
+  .revisit-btn {
+    background: none;
+    border: 1.5px solid #f59e0b;
+    color: #92400e;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.12s;
+  }
+
+  .revisit-btn:hover { background: #fef3c7; }
+
+  .dismiss-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    padding: 2px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--text);
+    color: #fff;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 8px;
+    z-index: 999;
+    animation: toastIn 0.2s ease, toastOut 0.3s ease 1.8s forwards;
+    pointer-events: none;
+    box-shadow: var(--shadow-md);
+  }
+
+  @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(8px); } }
+
+  @media (max-width: 680px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    header { padding: 0 16px; }
+    .header-stats { display: none; }
+    .capture-zone, .toolbar, .ideas-list { padding-left: 14px; padding-right: 14px; }
+    .revisit-bar { margin: 12px 14px 4px; }
+  }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="logo-dot"></span>Ideabank</div>
+  <div class="header-stats">
+    <span><strong id="stat-total">0</strong> ideas</span>
+    <span><strong id="stat-this-week">0</strong> this week</span>
+    <span><strong id="stat-tags">0</strong> tags</span>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">View</div>
+      <button class="filter-btn active" onclick="setStatusFilter('all', event)">
+        <span class="left">All ideas</span>
+        <span class="filter-count" id="count-all">0</span>
+      </button>
+      <button class="filter-btn" onclick="setStatusFilter('New', event)">
+        <span class="left"><span class="dot dot-new"></span>New</span>
+        <span class="filter-count" id="count-new">0</span>
+      </button>
+      <button class="filter-btn" onclick="setStatusFilter('In Progress', event)">
+        <span class="left"><span class="dot dot-progress"></span>In Progress</span>
+        <span class="filter-count" id="count-progress">0</span>
+      </button>
+      <button class="filter-btn" onclick="setStatusFilter('Archived', event)">
+        <span class="left"><span class="dot dot-archived"></span>Archived</span>
+        <span class="filter-count" id="count-archived">0</span>
+      </button>
+      <button class="filter-btn" onclick="setStatusFilter('fav', event)">
+        <span class="left"><span class="dot dot-fav"></span>Favorites</span>
+        <span class="filter-count" id="count-fav">0</span>
+      </button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Tags</div>
+      <div class="tag-cloud" id="tag-cloud"></div>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="sidebar-label" style="margin-bottom:10px">Top Tags</div>
+      <div class="analytics-mini" id="analytics-bars"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="capture-zone">
+      <div class="capture-top">
+        <textarea class="capture-input" id="idea-input" placeholder="What's the idea? Capture it fast..." rows="1"
+          onkeydown="handleCaptureKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="add-btn" onclick="addIdea()">+ Add</button>
+      </div>
+      <div class="capture-meta">
+        <button class="meta-btn" id="status-new" onclick="selectCaptureStatus('New')">● New</button>
+        <button class="meta-btn" id="status-progress" onclick="selectCaptureStatus('In Progress')">◎ In Progress</button>
+        <input class="tag-input" id="tag-input" placeholder="tag, tag...">
+        <input class="tag-input" id="note-input" placeholder="quick note..." style="width:160px">
+        <input class="tag-input" id="link-input" placeholder="paste a link..." style="width:150px">
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input class="search-input" id="search-input" placeholder="Search ideas..." oninput="render()">
+      </div>
+      <select class="sort-select" id="sort-select" onchange="render()">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="alpha">A → Z</option>
+        <option value="status">By status</option>
+      </select>
+      <span class="view-count" id="view-count"></span>
+    </div>
+
+    <div class="revisit-bar" id="revisit-bar" style="display:none">
+      <span class="left">💡 Revisit: <strong id="revisit-title">...</strong></span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="revisit-btn" onclick="showRevisit()">View idea →</button>
+        <button class="dismiss-btn" onclick="dismissRevisit()">✕</button>
+      </div>
+    </div>
+
+    <div class="ideas-list" id="ideas-list"></div>
+  </main>
+</div>
+
+<script>
+let ideas = JSON.parse(localStorage.getItem('ideabank_v2') || '[]');
+let captureStatus = 'New';
+let filterStatus = 'all';
+let filterTag = null;
+let revisitId = null;
+
+const ALL_TAGS = () => {
+  const map = {};
+  ideas.forEach(i => i.tags.forEach(t => { map[t] = (map[t]||0)+1; }));
+  return map;
+};
+
+function init() { render(); updateSidebar(); selectCaptureStatus('New'); autoRevisit(); document.getElementById('idea-input').focus(); }
+
+function addIdea() {
+  const titleEl = document.getElementById('idea-input');
+  const title = titleEl.value.trim();
+  if (!title) { titleEl.focus(); return; }
+  const tagRaw = document.getElementById('tag-input').value.trim();
+  const tags = tagRaw ? tagRaw.split(',').map(t => t.trim().toLowerCase()).filter(Boolean) : [];
+  ideas.unshift({ id: Date.now().toString(), title, status: captureStatus, tags, note: document.getElementById('note-input').value.trim(), link: document.getElementById('link-input').value.trim(), fav: false, createdAt: Date.now(), updatedAt: Date.now() });
+  save();
+  titleEl.value = ''; titleEl.style.height = 'auto';
+  ['tag-input','note-input','link-input'].forEach(id => document.getElementById(id).value = '');
+  render(); updateSidebar(); toast('Idea captured ✓');
+}
+
+function handleCaptureKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addIdea(); } }
+function autoResize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+
+function selectCaptureStatus(s) {
+  captureStatus = s;
+  document.querySelectorAll('.capture-meta .meta-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById(s === 'In Progress' ? 'status-progress' : 'status-new')?.classList.add('selected');
+}
+
+function render() {
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  const sort = document.getElementById('sort-select').value;
+  let filtered = ideas.filter(i => {
+    const matchQ = !q || i.title.toLowerCase().includes(q) || i.tags.some(t => t.includes(q)) || (i.note||'').toLowerCase().includes(q);
+    const matchStatus = filterStatus === 'all' ? true : filterStatus === 'fav' ? i.fav : i.status === filterStatus;
+    return matchQ && matchStatus && (!filterTag || i.tags.includes(filterTag));
+  });
+  if (sort === 'oldest') filtered.sort((a,b) => a.createdAt - b.createdAt);
+  else if (sort === 'alpha') filtered.sort((a,b) => a.title.localeCompare(b.title));
+  else if (sort === 'status') { const o={'New':0,'In Progress':1,'Archived':2}; filtered.sort((a,b)=>o[a.status]-o[b.status]); }
+  document.getElementById('view-count').textContent = `${filtered.length} idea${filtered.length!==1?'s':''}`;
+  const list = document.getElementById('ideas-list');
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon">💭</div><div class="empty-title">${q?'No matching ideas':'Nothing here yet'}</div><div class="empty-sub">${q?'Try a different search term':'Start capturing above — hit Enter to save fast'}</div></div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(i => {
+    const sc = {'New':'status-new','In Progress':'status-progress','Archived':'status-archived'}[i.status];
+    const tags = i.tags.map(t => `<span class="card-tag">${escHtml(t)}</span>`).join('');
+    return `<div class="idea-card${i.fav?' fav':''}" id="card-${i.id}">
+      <div class="card-top">
+        <div class="card-title">${escHtml(i.title)}</div>
+        <div class="card-actions">
+          <button class="icon-btn" onclick="toggleFav('${i.id}',event)" title="Favorite">${i.fav?'★':'☆'}</button>
+          <button class="icon-btn" onclick="toggleCard('${i.id}',event)" title="Expand">···</button>
+        </div>
+      </div>
+      <div class="card-meta"><span class="status-badge ${sc}">${i.status}</span>${tags}<span class="card-date">${relDate(i.createdAt)}</span></div>
+      <div class="card-body" id="body-${i.id}">
+        ${i.note?`<div class="card-note">${escHtml(i.note)}</div>`:''}
+        ${i.link?`<a class="card-link" href="${escHtml(i.link)}" target="_blank" rel="noopener">↗ ${escHtml(i.link)}</a>`:''}
+        <div class="card-edit-row">
+          <input class="inline-input" id="note-${i.id}" placeholder="Add a note..." value="${escHtml(i.note||'')}">
+          <input class="inline-input" id="link-${i.id}" placeholder="Add a link..." value="${escHtml(i.link||'')}" style="max-width:180px">
+          <select class="status-select" id="st-${i.id}">
+            <option${i.status==='New'?' selected':''}>New</option>
+            <option${i.status==='In Progress'?' selected':''}>In Progress</option>
+            <option${i.status==='Archived'?' selected':''}>Archived</option>
+          </select>
+          <button class="save-btn" onclick="saveCard('${i.id}')">Save</button>
+          <button class="del-btn" onclick="deleteIdea('${i.id}')">Delete</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCard(id, e) { e.stopPropagation(); document.getElementById('card-'+id).classList.toggle('expanded'); }
+
+function toggleFav(id, e) {
+  e.stopPropagation();
+  const idx = ideas.findIndex(i => i.id === id);
+  if (idx < 0) return;
+  ideas[idx].fav = !ideas[idx].fav;
+  save(); render(); updateSidebar();
+}
+
+function saveCard(id) {
+  const idx = ideas.findIndex(i => i.id === id);
+  if (idx < 0) return;
+  ideas[idx].note = document.getElementById('note-'+id).value.trim();
+  ideas[idx].link = document.getElementById('link-'+id).value.trim();
+  ideas[idx].status = document.getElementById('st-'+id).value;
+  ideas[idx].updatedAt = Date.now();
+  save(); render(); updateSidebar(); toast('Saved ✓');
+}
+
+function deleteIdea(id) { ideas = ideas.filter(i => i.id !== id); save(); render(); updateSidebar(); toast('Deleted'); }
+
+function setStatusFilter(s, e) {
+  filterStatus = s; filterTag = null;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  render();
+}
+
+function setTagFilter(t) {
+  filterTag = filterTag === t ? null : t;
+  if (filterTag) { filterStatus = 'all'; document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); }
+  render(); updateSidebar();
+}
+
+function updateSidebar() {
+  const counts = { all: ideas.length, new: 0, progress: 0, archived: 0, fav: 0 };
+  ideas.forEach(i => { if (i.status==='New') counts.new++; else if (i.status==='In Progress') counts.progress++; else if (i.status==='Archived') counts.archived++; if (i.fav) counts.fav++; });
+  Object.entries(counts).forEach(([k,v]) => { const el = document.getElementById('count-'+k); if (el) el.textContent = v; });
+  const tagMap = ALL_TAGS();
+  const cloud = document.getElementById('tag-cloud');
+  cloud.innerHTML = Object.keys(tagMap).length
+    ? Object.entries(tagMap).sort((a,b)=>b[1]-a[1]).slice(0,16).map(([t,c]) => `<span class="tag-pill${filterTag===t?' active':''}" onclick="setTagFilter('${t}')">${t} <span style="opacity:.45;font-weight:400">${c}</span></span>`).join('')
+    : `<span style="font-size:11px;color:var(--muted)">No tags yet</span>`;
+  const topTags = Object.entries(tagMap).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const max = topTags[0]?.[1] || 1;
+  document.getElementById('analytics-bars').innerHTML = topTags.length
+    ? topTags.map(([t,c]) => `<div class="bar-row"><span style="width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">${t}</span><div class="bar-track"><div class="bar-fill" style="width:${(c/max*100).toFixed(0)}%"></div></div><span style="font-size:11px">${c}</span></div>`).join('')
+    : '<span style="color:var(--muted);font-size:11px">Add tags to see analytics</span>';
+  document.getElementById('stat-total').textContent = ideas.length;
+  document.getElementById('stat-this-week').textContent = ideas.filter(i=>i.createdAt>Date.now()-7*86400000).length;
+  document.getElementById('stat-tags').textContent = Object.keys(tagMap).length;
+}
+
+function autoRevisit() {
+  const old = ideas.filter(i => i.status === 'New' && Date.now() - i.createdAt > 3*86400000);
+  if (!old.length) return;
+  const pick = old[Math.floor(Math.random()*old.length)];
+  revisitId = pick.id;
+  document.getElementById('revisit-title').textContent = pick.title.length > 50 ? pick.title.slice(0,50)+'…' : pick.title;
+  document.getElementById('revisit-bar').style.display = 'flex';
+}
+
+function showRevisit() {
+  if (!revisitId) return;
+  filterStatus = 'all'; filterTag = null;
+  document.getElementById('search-input').value = '';
+  render();
+  setTimeout(() => { const card = document.getElementById('card-'+revisitId); if (card) { card.scrollIntoView({behavior:'smooth',block:'center'}); card.classList.add('expanded'); } }, 100);
+  dismissRevisit();
+}
+
+function dismissRevisit() { document.getElementById('revisit-bar').style.display = 'none'; }
+function save() { localStorage.setItem('ideabank_v2', JSON.stringify(ideas)); }
+function escHtml(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function relDate(ts) {
+  const d = Date.now() - ts;
+  if (d < 60000) return 'just now';
+  if (d < 3600000) return Math.floor(d/60000)+'m ago';
+  if (d < 86400000) return Math.floor(d/3600000)+'h ago';
+  if (d < 604800000) return Math.floor(d/86400000)+'d ago';
+  return new Date(ts).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+}
+
+// Seed data for first-time visitors
+if (!ideas.length) {
+  const now = Date.now();
+  ideas = [
+    { id:'1', title:'Build a brutalist newsletter template for Barter Studio', status:'In Progress', tags:['barter','design'], note:'Inspired by 032c editorial layouts', link:'', fav:true, createdAt:now-5*86400000, updatedAt:now },
+    { id:'2', title:'Patta x Skillhaus collab concept — community pop-up format', status:'New', tags:['skillhaus','collab','events'], note:'', link:'', fav:false, createdAt:now-2*86400000, updatedAt:now },
+    { id:'3', title:'Diaspora as Engine — episode 2: Corteiz as cultural infrastructure', status:'New', tags:['diaspora','writing','series'], note:'Angle: how Corteiz uses scarcity as community-building', link:'', fav:true, createdAt:now-86400000, updatedAt:now },
+    { id:'4', title:'Cold outreach email template refresh — less "agency", more "operator"', status:'New', tags:['barter','outreach'], note:'', link:'', fav:false, createdAt:now-3*86400000, updatedAt:now },
+    { id:'5', title:'Explore gorpcore-adjacent brand positioning for Out There expansion', status:'Archived', tags:['outdoor','branding'], note:'Already wrote Substack piece', link:'', fav:false, createdAt:now-10*86400000, updatedAt:now },
+  ];
+  save();
+}
+
+init();
+</script>
+</body>
+</html>
